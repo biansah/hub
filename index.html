@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In Process</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#000;
+  overflow:hidden;
+  font-family:Consolas,monospace;
+  color:#00ff41;
+}
+canvas{position:fixed;inset:0;z-index:0}
+.center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:2;
+  text-align:center;
+}
+.glitch{
+  font-size:clamp(2rem,8vw,7rem);
+  font-weight:700;
+  color:#00ff41;
+  text-shadow:0 0 10px #00ff41,0 0 30px #00ff41;
+  animation:flicker 1s infinite alternate;
+}
+.sub{
+  margin-top:16px;
+  font-size:clamp(1rem,3vw,1.5rem);
+  font-weight:900;
+  color:#ff0000;
+  text-shadow:0 0 10px #ff0000;
+  letter-spacing:2px;
+}
+@keyframes flicker{
+  0%{opacity:1;transform:translateX(0)}
+  20%{opacity:.8;transform:translateX(-2px)}
+  40%{opacity:1;transform:translateX(2px)}
+  60%{opacity:.7}
+  100%{opacity:1}
+}
+.scanline::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:repeating-linear-gradient(to bottom,rgba(0,255,65,.03),rgba(0,255,65,.03) 2px,transparent 2px,transparent 4px);
+ pointer-events:none;
+ z-index:3;
+}
+.footer{
+ position:fixed;
+ left:15px;
+ bottom:15px;
+ z-index:4;
+ font-size:14px;
+ color:#00ff41;
+ opacity:.8;
+ letter-spacing:2px;
+}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="center scanline">
+  <div class="glitch">IN PROCESS</div>
+  <div class="sub">wait for me</div>
+</div>
+
+<div class="footer">kiimen</div>
+
+<script>
+const canvas=document.getElementById('matrix');
+const ctx=canvas.getContext('2d');
+
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+addEventListener('resize',resize);resize();
+
+const chars='01';
+const size=18;
+let cols=Math.floor(canvas.width/size);
+let drops=Array(cols).fill(1);
+
+function resetCols(){cols=Math.floor(canvas.width/size);drops=Array(cols).fill(1)}
+addEventListener('resize',resetCols);
+
+function draw(){
+ ctx.fillStyle='rgba(0,0,0,0.08)';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#00ff41';
+ ctx.font=size+'px monospace';
+
+ for(let i=0;i<drops.length;i++){
+   const text=chars[Math.floor(Math.random()*chars.length)];
+   ctx.fillText(text,i*size,drops[i]*size);
+   if(drops[i]*size>canvas.height && Math.random()>0.975){drops[i]=0;}
+   drops[i]++;
+ }
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
